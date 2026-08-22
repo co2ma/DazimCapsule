@@ -25,11 +25,13 @@ public class EmailSendService {
 
     public void emailProcess(List<CapsuleEntry> capsuleEntryList) throws MessagingException {
         String body = buildBody(capsuleEntryList);
+        List<Long> processedEntryIds = new java.util.ArrayList<>();
         for(CapsuleEntry capsuleEntry : capsuleEntryList){
             sendEmail(capsuleEntry.getEmail(), capsuleEntry.getName(), body);
             capsuleEntry.markAsProcessed();
-            capsuleEntryService.saveTrue(capsuleEntry);
+            processedEntryIds.add(capsuleEntry.getId());
         }
+        capsuleEntryService.markAllAsProcessed(processedEntryIds);
     }
 
     private void sendEmail(String to, String name, String body) throws MessagingException {

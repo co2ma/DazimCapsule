@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -25,13 +27,18 @@ public class EmailBatchService {
 
     public void run(int tmp) throws MessagingException {
         List<CapsuleLink> links = capsuleLinkService.findByExpirationDateAndIsDone(LocalDate.now().plusDays(tmp));
+        Map<Long, List<CapsuleEntry>> entriesByLinkId = capsuleEntryService
+                .findByCapsuleLinksAndIsProcessed(links)
+                .stream()
+                .collect(Collectors.groupingBy(entry -> entry.getCapsuleLink().getId()));
+
         for(CapsuleLink link : links) {
             log.info("Link: {}", link);
-            List<CapsuleEntry> entries = capsuleEntryService.findByCapsuleLinkAndIsProcessed(link);
+            List<CapsuleEntry> entries = entriesByLinkId.getOrDefault(link.getId(), List.of());
 
             emailSendService.emailProcess(entries);
             link.markAsDone();
-            capsuleLinkService.saveTrue(link);
         }
+        capsuleLinkService.markAllAsDone(links.stream().map(CapsuleLink::getId).toList());
     }
 }
