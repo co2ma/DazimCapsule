@@ -4,7 +4,6 @@ import com.co2ma.dazimcapsule.uniqueLinkGenerate.CapsuleLink;
 import com.co2ma.dazimcapsule.uniqueLinkGenerate.CapsuleLinkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -48,12 +47,5 @@ public class CapsuleEntryService {
 
     public void saveTrue(CapsuleEntry capsuleEntry) {
         capsuleEntryRepository.save(capsuleEntry);
-    }
-
-    @Transactional
-    public void markAllAsProcessed(List<Long> capsuleEntryIds) {
-        if (!capsuleEntryIds.isEmpty()) {
-            capsuleEntryRepository.markAllAsProcessed(capsuleEntryIds);
-        }
     }
 }
