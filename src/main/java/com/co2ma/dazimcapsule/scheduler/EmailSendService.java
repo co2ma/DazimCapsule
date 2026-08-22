@@ -1,11 +1,11 @@
 package com.co2ma.dazimcapsule.scheduler;
 
 import com.co2ma.dazimcapsule.capsule.CapsuleEntry;
-import com.co2ma.dazimcapsule.capsule.CapsuleEntryRepository;
 import com.co2ma.dazimcapsule.capsule.CapsuleEntryService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EmailSendService {
@@ -23,13 +24,20 @@ public class EmailSendService {
     @Value("${spring.mail.username}")
     private String from;
 
-    public void emailProcess(List<CapsuleEntry> capsuleEntryList) throws MessagingException {
+    public boolean emailProcess(List<CapsuleEntry> capsuleEntryList) {
         String body = buildBody(capsuleEntryList);
+        boolean allSucceeded = true;
         for(CapsuleEntry capsuleEntry : capsuleEntryList){
-            sendEmail(capsuleEntry.getEmail(), capsuleEntry.getName(), body);
-            capsuleEntry.markAsProcessed();
-            capsuleEntryService.saveTrue(capsuleEntry);
+            try {
+                sendEmail(capsuleEntry.getEmail(), capsuleEntry.getName(), body);
+                capsuleEntry.markAsProcessed();
+                capsuleEntryService.saveTrue(capsuleEntry);
+            } catch (MessagingException e) {
+                allSucceeded = false;
+                log.error("이메일 전송 실패 [{}]: {}", capsuleEntry.getEmail(), e.getMessage());
+            }
         }
+        return allSucceeded;
     }
 
     private void sendEmail(String to, String name, String body) throws MessagingException {

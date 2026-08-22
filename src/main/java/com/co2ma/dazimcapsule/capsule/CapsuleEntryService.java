@@ -38,6 +38,13 @@ public class CapsuleEntryService {
         return capsuleEntryRepository.findByCapsuleLinkAndIsProcessed(capsuleLink, false);
     }
 
+    public List<CapsuleEntry> findByCapsuleLinksAndIsProcessed(List<CapsuleLink> capsuleLinks) {
+        if (capsuleLinks.isEmpty()) {
+            return List.of();
+        }
+        return capsuleEntryRepository.findByCapsuleLinkInAndIsProcessed(capsuleLinks, false);
+    }
+
     public void saveTrue(CapsuleEntry capsuleEntry) {
         capsuleEntryRepository.save(capsuleEntry);
     }

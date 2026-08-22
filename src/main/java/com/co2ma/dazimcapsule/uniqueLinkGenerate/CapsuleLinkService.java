@@ -2,6 +2,7 @@ package com.co2ma.dazimcapsule.uniqueLinkGenerate;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -30,6 +31,13 @@ public class CapsuleLinkService {
 
     public void saveTrue(CapsuleLink capsuleLink) {
         capsuleLinkRepository.save(capsuleLink);
+    }
+
+    @Transactional
+    public void markAllAsDone(List<Long> capsuleLinkIds) {
+        if (!capsuleLinkIds.isEmpty()) {
+            capsuleLinkRepository.markAllAsDone(capsuleLinkIds);
+        }
     }
 
 }
