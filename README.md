@@ -19,7 +19,7 @@ DazimCapsule/
 | --- | --- |
 | 프론트엔드 | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Framer Motion, Axios |
 | 백엔드 | Java 21, Spring Boot 4, Gradle, Spring Data JPA, PostgreSQL, Flyway, Spring Scheduling, Spring Mail |
-| 배포 | Vercel(프론트엔드), Jenkins와 Docker Compose(전체 서비스) |
+| 배포 | Vercel(프론트엔드), Mac의 Jenkins와 Docker Compose(백엔드 및 PostgreSQL) |
 
 프론트엔드는 `frontend/app/`에서 캡슐 생성, 링크 공유, 메시지 작성 및 제출 완료 화면을 제공합니다. 백엔드는 `backend/src/main/resources/db/migration/`의 Flyway 마이그레이션으로 스키마를 관리합니다. 발송 스케줄러는 서버 시간 기준 매일 00:30에 실행됩니다.
 
@@ -68,28 +68,54 @@ pnpm dev
 
 ## 배포
 
-### Vercel
+### Mac에서 Jenkins로 백엔드 배포
 
-Vercel 프로젝트의 **Root Directory**는 `frontend`, 운영 브랜치는 `main`으로 설정합니다. `NEXT_PUBLIC_API_URL`은 브라우저에서 접근할 수 있는 백엔드 주소입니다. Vercel에서 `package.json`의 pnpm 버전까지 고정하려면 프로젝트 환경 변수에 `ENABLE_EXPERIMENTAL_COREPACK=1`을 설정합니다.
+Mac에서는 Spring Boot와 PostgreSQL을 실행하고, 프론트엔드는 Vercel에서 배포합니다. Jenkins는 [compose.backend.yaml](compose.backend.yaml)로 백엔드 이미지를 빌드하고 임시 PostgreSQL과 함께 기동해 OpenAPI 응답을 확인합니다. `main`의 검증이 통과하면 같은 커밋 태그의 이미지를 운영 Compose 프로젝트 `dazimcapsule-backend`에 올립니다.
 
-### Jenkins와 Docker Compose
+1. Mac에 Docker Desktop을 설치하고 실행합니다. Docker Desktop과 같은 macOS 로그인 계정으로 Jenkins 에이전트를 실행한 뒤 `dazim-mac` 라벨을 붙입니다. 에이전트 계정에서 아래 명령이 동작하는지 확인합니다. Mac 재시작 후에도 서비스를 사용하려면 해당 계정 로그인 시 Docker Desktop과 Jenkins 에이전트가 시작되도록 설정합니다.
 
-루트의 `Jenkinsfile`은 브랜치마다 프론트엔드와 백엔드 이미지를 빌드합니다. 임시 PostgreSQL을 포함해 서비스를 띄운 뒤 프론트 페이지와 백엔드 OpenAPI 응답을 확인합니다. 검증을 통과한 `main`만 운영 서버의 Compose 프로젝트 `dazimcapsule`에 배포합니다.
+   ```bash
+   docker --context desktop-linux version
+   docker --context desktop-linux compose version
+   ```
 
-1. Jenkins에서 저장소를 **Multibranch Pipeline**으로 등록하고 Script Path를 `Jenkinsfile`로 지정합니다. 프로젝트에서 신뢰하는 브랜치를 빌드 대상으로 설정합니다.
-2. **Linux** 에이전트에 Docker Engine과 `up --wait`를 지원하는 Docker Compose v2를 설치합니다. 검증용 에이전트에 `docker-ci`, 운영 서버의 Docker를 사용하는 전용 에이전트에 `dazim-production` 라벨을 붙입니다. 운영 에이전트는 승인된 운영 작업에서만 접근할 수 있도록 Jenkins에서 제한합니다.
-3. 운영 서버에 [deploy.env.example](deploy.env.example)을 복사해 `/etc/dazimcapsule/deploy.env`를 만들고 운영 에이전트 계정에 읽기 권한을 줍니다. DB 비밀번호와 SMTP 설정을 입력합니다. `NEXT_PUBLIC_API_URL`은 프론트엔드 **빌드 시** 포함되므로 외부에서 접근할 API 주소를 지정합니다.
-4. 기본 바인딩은 `127.0.0.1`입니다. 외부에 공개할 경우 리버스 프록시에서 프론트엔드와 API 주소를 각각 3000번과 8080번 포트에 연결하고 HTTPS를 설정합니다. PostgreSQL 포트는 호스트에 공개되지 않습니다.
+2. Jenkins에서 저장소를 **Multibranch Pipeline**으로 등록하고 Script Path를 `Jenkinsfile`로 지정합니다. 운영 Docker에 접근하는 에이전트이므로 신뢰하는 브랜치만 이 에이전트에서 실행하도록 제한합니다. 외부 PR 빌드는 이 에이전트에서 실행하지 않습니다.
+3. 저장소 루트에서 아래 명령으로 환경 파일을 만듭니다. 파일은 에이전트 계정 홈에 두고 DB 비밀번호와 SMTP 값을 입력합니다.
 
-Jenkins 없이 같은 구성으로 실행하려면 저장소 루트에서 아래 명령을 실행합니다.
+   ```bash
+   mkdir -p "$HOME/.config/dazimcapsule"
+   if [ ! -e "$HOME/.config/dazimcapsule/backend.env" ]; then
+     install -m 600 backend/deploy.env.example "$HOME/.config/dazimcapsule/backend.env"
+   fi
+   ```
+
+4. 처음 올릴 때는 Jenkins에서 `main` 작업을 실행합니다. Jenkins 설정 전 Mac에서 직접 확인하려면 아래 명령으로 동일한 구성을 올릴 수 있습니다.
+
+   ```bash
+   IMAGE_TAG="$(git rev-parse HEAD)" docker --context desktop-linux compose \
+     -f compose.backend.yaml \
+     --env-file "$HOME/.config/dazimcapsule/backend.env" \
+     -p dazimcapsule-backend up -d --build --wait
+
+   curl --fail http://127.0.0.1:8080/v3/api-docs
+   ```
+
+Compose는 기본으로 API를 Mac의 `127.0.0.1:8080`에 바인딩합니다. Mac에서 실행하는 HTTPS 리버스 프록시 또는 터널의 업스트림으로 이 주소를 사용합니다. PostgreSQL은 Compose 네트워크 내부에서 실행되며 데이터는 운영 프로젝트의 볼륨에 저장됩니다. 기존 DB를 옮긴다면 백업을 복원한 뒤 트래픽과 예약 발송을 새 서버로 전환합니다.
+
+### Vercel에서 프론트엔드 배포
+
+1. 기존 Vercel 프로젝트를 GitHub의 `co2ma/DazimCapsule`에 연결합니다. **Root Directory**는 `frontend`, Production 브랜치는 `main`입니다.
+2. Mac 백엔드의 공개 HTTPS 주소를 브라우저에서 확인한 뒤, Vercel **Production**의 `NEXT_PUBLIC_API_URL`에 그 주소를 넣습니다. 예를 들어 `https://api.example.com`입니다. Preview에도 같은 백엔드를 연결하려면 Preview 환경에 별도로 설정합니다.
+3. 환경 변수 저장 후 프로덕션을 다시 배포합니다. 서비스에서 캡슐 생성과 편지 작성 화면을 열어 API 연결을 확인합니다.
+
+### 로컬에서 전체 서비스 실행
+
+프론트엔드까지 한 번에 띄울 때는 저장소 루트의 [compose.yaml](compose.yaml)을 사용합니다.
 
 ```bash
 cp deploy.env.example deploy.env
-# 배포 환경에 맞게 deploy.env 편집
-docker compose --env-file deploy.env -p dazimcapsule up -d --build --wait
+docker compose --env-file deploy.env -p dazimcapsule-local up -d --build --wait
 ```
-
-운영 PostgreSQL 데이터는 `dazimcapsule` Compose 프로젝트의 볼륨에 저장됩니다. 기존 `backend/docker-compose.yml`로 운영 중인 서버를 전환할 때는 DB를 백업하고 새 DB에 복원한 후 트래픽을 전환합니다.
 
 ## Git Flow
 

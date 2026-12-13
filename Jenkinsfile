@@ -1,34 +1,33 @@
 pipeline {
-    agent none
+    agent { label 'dazim-mac' }
 
     options {
         disableConcurrentBuilds()
-        skipDefaultCheckout()
+        timeout(time: 30, unit: 'MINUTES')
     }
 
     stages {
-        stage('Build and smoke test') {
-            agent { label 'docker-ci' }
-            options { timeout(time: 30, unit: 'MINUTES') }
+        stage('Build and verify backend') {
             steps {
-                checkout scm
                 sh '''
                     set -eu
+                    export PATH="$HOME/.docker/bin:/usr/local/bin:/opt/homebrew/bin:/Applications/Docker.app/Contents/Resources/bin:$PATH"
+                    docker --context desktop-linux version --format '{{.Server.Version}}'
+                    docker --context desktop-linux compose version
+
                     scratch_dir=$(mktemp -d)
                     suffix=$(basename "$scratch_dir" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')
                     project="dazimcapsule-ci-$suffix"
-                    export IMAGE_TAG="ci-$suffix"
-                    env_file="$scratch_dir/compose.env"
-                    cp deploy.env.example "$env_file"
-                    export FRONTEND_PORT=0 BACKEND_PORT=0
+                    env_file="$scratch_dir/backend.env"
+                    cp backend/deploy.env.example "$env_file"
+                    export IMAGE_TAG="$(git rev-parse HEAD)" BACKEND_PORT=0 BACKEND_BIND_ADDRESS=127.0.0.1
 
                     compose() {
-                        docker compose --env-file "$env_file" -p "$project" "$@"
+                        docker --context desktop-linux compose -f compose.backend.yaml --env-file "$env_file" -p "$project" "$@"
                     }
 
                     cleanup() {
                         compose down --volumes || true
-                        docker image rm "dazimcapsule-frontend:$IMAGE_TAG" "dazimcapsule-backend:$IMAGE_TAG" >/dev/null 2>&1 || true
                         rm -f "$env_file"
                         rmdir "$scratch_dir"
                     }
@@ -43,28 +42,26 @@ pipeline {
             }
         }
 
-        stage('Deploy production') {
+        stage('Deploy backend to Mac') {
             when {
-                beforeAgent true
                 allOf {
                     branch 'main'
                     not { changeRequest() }
                 }
             }
-            agent { label 'dazim-production' }
-            options { timeout(time: 30, unit: 'MINUTES') }
             steps {
-                checkout scm
                 sh '''
                     set -eu
-                    export IMAGE_TAG=$(git rev-parse --short=12 HEAD)
-                    env_file=/etc/dazimcapsule/deploy.env
+                    export PATH="$HOME/.docker/bin:/usr/local/bin:/opt/homebrew/bin:/Applications/Docker.app/Contents/Resources/bin:$PATH"
+                    export IMAGE_TAG="$(git rev-parse HEAD)"
+                    env_file="$HOME/.config/dazimcapsule/backend.env"
                     test -r "$env_file" || {
                         echo "Missing or unreadable $env_file" >&2
                         exit 1
                     }
-                    docker compose --env-file "$env_file" -p dazimcapsule up --detach --build --wait --wait-timeout 180
-                    docker compose --env-file "$env_file" -p dazimcapsule ps
+
+                    docker --context desktop-linux compose -f compose.backend.yaml --env-file "$env_file" -p dazimcapsule-backend up --detach --no-build --wait --wait-timeout 180
+                    docker --context desktop-linux compose -f compose.backend.yaml --env-file "$env_file" -p dazimcapsule-backend ps
                 '''
             }
         }
