@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PenTool, Send } from "lucide-react";
 import { isAxiosError } from "axios";
-import CopyableInput from "@/components/ui/copyable-input";
+import ShareLinkButton from "@/components/ui/share-link-button";
 import FadeScaleTransition from "@/components/ui/fade-scale-transition";
 import api from "@/src/api/axios";
 
@@ -61,7 +61,7 @@ export default function FormPage() {
                 <FadeScaleTransition show={isVisible} className="glass letter">
                     <h1>미래에 보내는 편지 <span aria-hidden>✦</span></h1>
                     <form onSubmit={handleSubmit}>
-                        <CopyableInput value={currUrl} />
+                        <ShareLinkButton url={currUrl} />
                         <div className="sender">
                             <label>이름 / 닉네임
                                 <input name="name" required maxLength={255} autoComplete="name" placeholder="이름을 입력하세요" />
