@@ -4,7 +4,7 @@
 
 다짐 캡슐은 정해진 날짜에 편지를 보내는 타임캡슐 서비스입니다. 캡슐을 만들면 공유할 수 있는 고유 링크가 발급됩니다. 링크를 받은 사람은 이름, 이메일, 메시지를 남길 수 있고, 개봉일이 되면 서버가 편지를 모아 이메일로 발송합니다.
 
-[다짐 캡슐 서비스](https://dazim-capsule.vercel.app)
+[다짐 캡슐 서비스](https://www.dazim-capsule.site)
 
 ## 프로젝트 구조
 
@@ -17,7 +17,7 @@ DazimCapsule/
 
 | 영역 | 기술 |
 | --- | --- |
-| 프론트엔드 | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Framer Motion, Axios |
+| 프론트엔드 | Next.js 16, React 19, TypeScript, Pretendard Variable, Tailwind CSS 4, shadcn/ui, Framer Motion, Axios |
 | 백엔드 | Java 21, Spring Boot 4, Gradle, Spring Data JPA, PostgreSQL, Flyway, Spring Scheduling, Spring Mail |
 | 배포 | Vercel(프론트엔드), Docker Compose(백엔드 및 PostgreSQL) |
 
