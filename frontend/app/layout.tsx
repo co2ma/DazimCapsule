@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import Link from "next/link";
+import { Mail } from "lucide-react";
 import "./globals.css";
+import "./capsule.css";
 import { DefaultBackground } from "@/components/ui/default-background";
-
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
     title: "다짐 캡슐",
@@ -37,11 +37,12 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="ko">
-            <body className="font-sans antialiased">
+            <body className="antialiased">
                 <DefaultBackground />
+                <Link href="/" className="wordmark" aria-label="다짐 캡슐 홈">
+                    <Mail aria-hidden strokeWidth={1.2} /> 다짐 캡슐
+                </Link>
                 {children}
-
-                {process.env.NODE_ENV === "production"}
             </body>
         </html>
     );

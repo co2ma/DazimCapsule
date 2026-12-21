@@ -14,17 +14,7 @@ export function DefaultBackground() {
 
     return (
         <div className="fixed inset-0 -z-10 overflow-hidden">
-            {/* Background Image */}
-            <div
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-                style={{
-                    backgroundImage: "url('/images/evening-scene.jpg')",
-                }}
-            />
-
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-black/20" />
-
+            <div className="evening" />
             {/* Floating particles effect */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 {[...Array(25)].map((_, i) => (
