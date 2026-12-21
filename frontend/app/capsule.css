@@ -27,25 +27,16 @@ body {
     background: linear-gradient(90deg, #07072a18 28%, #14113930 48%, #100d35aa 80%),
                 linear-gradient(0deg, #17113320, transparent 40%);
 }
-.wordmark {
+.home-logo {
     position: absolute;
     z-index: 20;
     left: 4vw;
     top: 4vh;
-    display: flex;
-    align-items: center;
-    gap: .8rem;
-    color: var(--cream);
-    font: 700 clamp(20px, 1.7vw, 30px) var(--capsule-font);
+    width: clamp(52px, 4.5vw, 72px);
+    aspect-ratio: 1;
+    border-radius: 50%;
 }
-.wordmark svg { width: 1.55em; height: 1.55em; }
-.wordmark::after {
-    content: "✦";
-    position: absolute;
-    left: 2.35em;
-    top: -.2em;
-    font-size: .6em;
-}
+.home-logo img { width: 100%; height: auto; }
 .stage {
     position: relative;
     display: grid;
@@ -63,7 +54,7 @@ body {
 }
 .stage button { cursor: pointer; transition: background-color .2s, box-shadow .2s, transform .2s; }
 .stage button:disabled { cursor: default; opacity: .45; }
-.stage button:focus-visible, .wordmark:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.stage button:focus-visible, .home-logo:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .action {
     display: inline-flex;
     align-items: center;
@@ -145,7 +136,7 @@ body {
 .letter form, .sender, .letter label { min-width: 0; }
 .sender { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .letter label { display: grid; gap: 9px; font-size: 17px; font-weight: 600; }
-.share, .sender input, .stationery {
+.sender input, .stationery {
     background-color: #eeeaff17;
     border: 1px solid #fff6;
     border-radius: 14px;
@@ -161,21 +152,25 @@ body {
 }
 .sender input { padding: 13px 15px; }
 .letter :is(input, textarea)::placeholder { color: #dfdcea; }
-.sender input:focus, .stationery:focus-within, .share:focus-within { border-color: var(--gold); background-color: #eeeaff21; }
-.share { display: flex; gap: 12px; align-items: center; padding: 9px 12px 9px 16px; background-color: #110e2b38; }
-.share input { text-overflow: ellipsis; cursor: pointer; }
-.share svg, .stationery svg { color: var(--cream); flex-shrink: 0; }
+.sender input:focus, .stationery:focus-within { border-color: var(--gold); background-color: #eeeaff21; }
+.share { text-align: center; }
 .share button {
-    border: 1px solid #fff9;
-    border-radius: 24px;
-    padding: 7px 15px;
-    display: flex;
-    gap: 5px;
+    display: inline-flex;
     align-items: center;
-    white-space: nowrap;
-    font-size: 14px;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 22px;
+    color: var(--cream);
+    background: #110e2b38;
+    border: 1px solid #fff0d680;
+    border-radius: 24px;
+    font-size: 16px;
+    font-weight: 600;
 }
 .share button:hover { background: #ffffff20; }
+.share [role=alert] { margin: 10px 0 0; }
+.stationery svg { color: var(--cream); flex-shrink: 0; }
 .stationery { display: flex; gap: 10px; background-color: #1a16354a; padding: 12px 16px; }
 .stationery svg { margin-top: 6px; }
 .stationery textarea {
@@ -258,7 +253,7 @@ body {
     .intro { padding-bottom: 13svh; }
     .orbit { min-width: 240px; }
     .animate-fly-to-future { left: 65%; }
-    .wordmark { top: 24px; left: 6vw; }
+    .home-logo { top: 20px; left: 5vw; }
     .glass { background-color: #201a4066; }
 }
 @media (max-width: 560px) {
@@ -267,16 +262,13 @@ body {
             max(28px, calc(env(safe-area-inset-bottom) + 16px));
     }
     .rdp-day_button { width: 100%; min-height: 40px; aspect-ratio: auto; }
-    .share button { min-height: 40px; }
     .letter input, .letter textarea { scroll-margin-block: 24px; }
-    .wordmark { top: max(17px, env(safe-area-inset-top)); font-size: 18px; }
+    .home-logo { top: max(12px, env(safe-area-inset-top)); width: 48px; }
     .glass { padding: 26px 18px; }
     .sender { grid-template-columns: minmax(0,1fr); gap: 14px; }
     .letter form { gap: 14px; margin-top: 20px; }
     .letter label { font-size: 15px; gap: 6px; }
     .letter h1 { font-size: clamp(22px, 6.7vw, 30px); }
-    .share { padding: 7px 9px; gap: 7px; }
-    .share button { padding: 7px 10px; }
     .action { min-height: 50px; padding: 12px 18px; }
     .intro p { font-size: 16px; }
     .delivered h1 { font-size: 32px; }
