@@ -1,0 +1,286 @@
+body {
+    --cream: #fff0d6;
+    --gold: #ffda9b;
+    --capsule-font: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-family: var(--capsule-font);
+    color: #fffaf4;
+    background: #191936;
+}
+
+/* Keep the illustration full height and fade its edge into an extended sky. */
+.evening, .evening::before, .evening::after {
+    position: absolute;
+    inset: 0;
+}
+.evening {
+    --scene: max(67vw, 100vh);
+    background: linear-gradient(#292857, #424271 39%, #745c8c 66%, #cd8fb5 95%);
+}
+.evening::before {
+    content: "";
+    width: var(--scene);
+    background: url('/images/evening-scene.jpg') center / 100% 100% no-repeat;
+    mask-image: linear-gradient(to right, black 79%, transparent 100%);
+}
+.evening::after {
+    content: "";
+    background: linear-gradient(90deg, #07072a18 28%, #14113930 48%, #100d35aa 80%),
+                linear-gradient(0deg, #17113320, transparent 40%);
+}
+.wordmark {
+    position: absolute;
+    z-index: 20;
+    left: 4vw;
+    top: 4vh;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    color: var(--cream);
+    font: 700 clamp(20px, 1.7vw, 30px) var(--capsule-font);
+}
+.wordmark svg { width: 1.55em; height: 1.55em; }
+.wordmark::after {
+    content: "✦";
+    position: absolute;
+    left: 2.35em;
+    top: -.2em;
+    font-size: .6em;
+}
+.stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: 36px 4vw 36px 51vw;
+    overflow: hidden;
+}
+.stage h1 {
+    color: var(--cream);
+    text-align: center;
+    font: 700 clamp(30px, 3.15vw, 52px)/1.35 var(--capsule-font);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+.stage button { cursor: pointer; transition: background-color .2s, box-shadow .2s, transform .2s; }
+.stage button:disabled { cursor: default; opacity: .45; }
+.stage button:focus-visible, .wordmark:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65em;
+    min-height: 56px;
+    padding: 14px 2em;
+    border-radius: 99px;
+    background: var(--cream);
+    color: #191933;
+    font-size: clamp(17px, 1.35vw, 23px);
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+.action svg { width: 1.2em; height: 1.2em; }
+.action:enabled:hover {
+    transform: translateY(-2px);
+    background: #fff7e9;
+    box-shadow: 0 6px 32px #ffdd9b42;
+}
+.intro { text-align: center; text-shadow: 0 2px 18px #09072966; }
+.intro h1 { font-size: clamp(36px, 4.1vw, 74px); }
+.intro strong { display: block; font-size: 1.78em; font-weight: 700; line-height: 1.24; }
+.intro p { font-size: clamp(17px, 1.55vw, 26px); margin: 1.4em 0 2em; line-height: 1.8; }
+.comet { width: 40%; margin: 0 auto 1em; color: var(--gold); filter: drop-shadow(0 0 5px #ffe4a990); }
+.glass {
+    width: 100%;
+    padding: clamp(26px, 3vw, 50px);
+    border-radius: clamp(24px, 2.7vw, 46px);
+    border: 1px solid #fff2df70;
+    background: linear-gradient(155deg, #38345b9c, #17163896 50%, #6848747d);
+    backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 18px #ffffff08, 0 18px 64px #0e0a301f;
+}
+.glass .action { width: 100%; }
+.stage [role=alert] { color: #ffdfbf; font-size: 15px; margin: 0 0 10px; text-align: center; }
+
+/* Calendar */
+.dates { max-width: 560px; text-align: center; }
+.dates h1 + p { margin-top: .6em; font-size: clamp(15px, 1.25vw, 19px); }
+.rdp-root { margin: clamp(22px, 4vh, 44px) 0; }
+.rdp-month { position: relative; }
+.rdp-month_caption { font: 700 clamp(21px, 2vw, 30px)/44px var(--capsule-font); margin-bottom: 12px; }
+.rdp-button_next, .rdp-button_previous {
+    position: absolute;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+.rdp-button_next { right: 0; }
+.rdp-button_previous { left: 0; }
+.rdp-chevron { fill: var(--cream); width: 22px; }
+.rdp-month_grid { width: 100%; table-layout: fixed; }
+.rdp-weekday { font-weight: 500; padding: 8px 0 12px; border-bottom: 1px solid #fff4; }
+.rdp-weeks::before { content: ""; display: table-row; height: 10px; }
+.rdp-day_button {
+    display: block;
+    width: min(100%, clamp(38px, 5.3vh, 50px));
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    font: 500 clamp(17px, 1.5vw, 23px) var(--capsule-font);
+    font-variant-numeric: tabular-nums;
+}
+.rdp-root button:enabled:hover { background-color: #ffffff24; }
+.rdp-selected .rdp-day_button, .rdp-selected .rdp-day_button:enabled:hover {
+    background: var(--gold);
+    color: #251935;
+    box-shadow: 0 0 20px #ffda9b26;
+}
+
+/* Letter */
+.letter { max-width: 670px; }
+.letter h1 span { font-size: .75em; color: var(--gold); vertical-align: top; }
+.letter form { display: grid; gap: clamp(18px, 2.8vh, 30px); margin-top: 26px; }
+.letter form, .sender, .letter label { min-width: 0; }
+.sender { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.letter label { display: grid; gap: 9px; font-size: 17px; font-weight: 600; }
+.share, .sender input, .stationery {
+    background-color: #eeeaff17;
+    border: 1px solid #fff6;
+    border-radius: 14px;
+    min-width: 0;
+    transition: border-color .2s, background-color .2s;
+}
+.letter input, .letter textarea {
+    outline: none;
+    width: 100%;
+    min-width: 0;
+    font-weight: 400;
+    font-size: 16px;
+}
+.sender input { padding: 13px 15px; }
+.letter :is(input, textarea)::placeholder { color: #dfdcea; }
+.sender input:focus, .stationery:focus-within, .share:focus-within { border-color: var(--gold); background-color: #eeeaff21; }
+.share { display: flex; gap: 12px; align-items: center; padding: 9px 12px 9px 16px; background-color: #110e2b38; }
+.share input { text-overflow: ellipsis; cursor: pointer; }
+.share svg, .stationery svg { color: var(--cream); flex-shrink: 0; }
+.share button {
+    border: 1px solid #fff9;
+    border-radius: 24px;
+    padding: 7px 15px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 14px;
+}
+.share button:hover { background: #ffffff20; }
+.stationery { display: flex; gap: 10px; background-color: #1a16354a; padding: 12px 16px; }
+.stationery svg { margin-top: 6px; }
+.stationery textarea {
+    resize: vertical;
+    min-height: 128px;
+    height: clamp(160px, 22vh, 256px);
+    line-height: 32px;
+    background: repeating-linear-gradient(transparent 0 31px, #ffffff36 31px 32px) local;
+}
+
+/* Align the flight with the center of the right-hand content column. */
+.animate-fly-to-future {
+    position: absolute;
+    left: 73.5%;
+    top: 50%;
+    translate: -50% -50%;
+    width: min(192px, 39vw, 35svh);
+    aspect-ratio: 1;
+    animation: flyToFuture 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes flyToFuture {
+    0% { transform: translateY(min(150px, 20svh)) scale(0.3) rotate(0deg); opacity: 0; }
+    20% { transform: translateY(0) scale(1.2) rotate(10deg); opacity: 1; }
+    60% { transform: translateY(-50px) scale(1) rotate(-5deg); opacity: 1; }
+    100% { transform: translateY(min(-600px, -60svh)) scale(0.1) rotate(180deg); opacity: 0; }
+}
+
+/* Sealed letter shown after the capsule flight */
+.orbit {
+    width: 70%;
+    height: 100px;
+    margin: 0 auto 42px;
+    display: grid;
+    place-items: center;
+    transform: rotate(-15deg);
+    border-radius: 50%;
+    border: 1px dashed #f2ce927d;
+}
+.orbit::before, .orbit::after { position: absolute; content: "✦"; color: var(--gold); text-shadow: 0 0 12px #ffc567; }
+.orbit::before { left: 12%; top: -22%; font-size: 28px; }
+.orbit::after { right: 15%; bottom: -20%; font-size: 21px; }
+.envelope {
+    position: relative;
+    width: 43%;
+    max-width: 150px;
+    aspect-ratio: 1.52;
+    border-radius: 6px;
+    background: linear-gradient(145deg,#fff3df,#d6b697);
+    box-shadow: 0 15px 30px #17102e80;
+    overflow: hidden;
+}
+.envelope::before, .envelope::after { content: ""; position: absolute; inset: 0; }
+.envelope::before { background: #f4dcc0; clip-path: polygon(0 100%,50% 38%,100% 100%); }
+.envelope::after { background: linear-gradient(#fffaf0,#ecd1af); clip-path: polygon(0 0,100% 0,100% 8%,50% 64%,0 8%); }
+.envelope span {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%,-50%);
+    width: 22%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(130deg,#ffd99b,#aa641e);
+    border: 2px solid #db9d53;
+    box-shadow: 0 2px 5px #70472599;
+    display: grid;
+    place-items: center;
+}
+
+@media (max-aspect-ratio: 6/5), (max-width: 850px) {
+    .stage { padding: 92px 5vw 40px; }
+    .evening::before {
+        width: 100%;
+        background-size: cover;
+        background-position: 40% bottom;
+        mask-image: none;
+    }
+    .evening::after { background: linear-gradient(#08052129, #14103266 62%, #0e103205); }
+    .intro { padding-bottom: 13svh; }
+    .orbit { min-width: 240px; }
+    .animate-fly-to-future { left: 65%; }
+    .wordmark { top: 24px; left: 6vw; }
+    .glass { background-color: #201a4066; }
+}
+@media (max-width: 560px) {
+    .stage {
+        padding: max(74px, calc(env(safe-area-inset-top) + 56px)) 14px
+            max(28px, calc(env(safe-area-inset-bottom) + 16px));
+    }
+    .rdp-day_button { width: 100%; min-height: 40px; aspect-ratio: auto; }
+    .share button { min-height: 40px; }
+    .letter input, .letter textarea { scroll-margin-block: 24px; }
+    .wordmark { top: max(17px, env(safe-area-inset-top)); font-size: 18px; }
+    .glass { padding: 26px 18px; }
+    .sender { grid-template-columns: minmax(0,1fr); gap: 14px; }
+    .letter form { gap: 14px; margin-top: 20px; }
+    .letter label { font-size: 15px; gap: 6px; }
+    .letter h1 { font-size: clamp(22px, 6.7vw, 30px); }
+    .share { padding: 7px 9px; gap: 7px; }
+    .share button { padding: 7px 10px; }
+    .action { min-height: 50px; padding: 12px 18px; }
+    .intro p { font-size: 16px; }
+    .delivered h1 { font-size: 32px; }
+    .orbit { width: 90%; height: 70px; }
+    .stationery textarea { height: 160px; }
+    .dates h1 { font-size: 27px; }
+}
