@@ -7,6 +7,7 @@
     min-height: 44px;
 }
 .help {
+    z-index: 2;
     top: max(20px, 4vh);
     right: 4vw;
     gap: 7px;
@@ -39,7 +40,7 @@
 .sky { width: 55%; margin: auto; filter: drop-shadow(0 2px 12px #ffc47842); }
 .guide h2 { outline: none; font-size: clamp(23px, 6vw, 29px); font-weight: 700; letter-spacing: -.045em; margin: 6px auto 8px; }
 .guide p { color: #e0deee; font-size: 16px; line-height: 1.55; }
-.guide ol { margin: 22px 0 24px; text-align: left; }
+.guide ol { margin: 22px 0 0; text-align: left; }
 .guide li { display: flex; align-items: flex-start; position: relative; gap: 16px; }
 .guide li + li { margin-top: 16px; }
 .guide li:not(:last-child)::after {
@@ -62,11 +63,10 @@
 }
 .guide strong { font-size: 18px; }
 .guide li p { font-size: 15px; margin-top: 2px; }
-.guide :global(.action) { width: 100%; font-size: 18px; }
 @media (max-width: 500px), (max-height: 680px) {
     .guide { padding: 18px clamp(16px, 5vw, 26px) 24px; border-radius: 24px; }
     .sky { width: 55%; max-width: 180px; }
-    .guide ol { margin: 22px 0 24px; }
+    .guide ol { margin: 22px 0 0; }
     .guide li { gap: 12px; }
     .guide li + li { margin-top: 16px; }
     .guide strong { font-size: 16px; }
@@ -78,3 +78,13 @@
     .guide[open] { animation: arrive .4s ease-out; }
     @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
 }
+.note {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1px solid #ffdb9e36;
+    border-radius: 16px;
+    background: #ffdb9e0d;
+    text-align: left;
+}
+.note strong { color: var(--gold); font-size: 16px; }
+.note p { margin-top: 4px; font-size: 14px; }

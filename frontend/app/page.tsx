@@ -21,7 +21,7 @@ export default function DreamPage() {
 
     return (
         <main className="stage">
-            <WelcomeGuide onStart={handleStart} />
+            <WelcomeGuide />
             <FadeScaleTransition show={isVisible} className="intro">
                 <svg className="comet" viewBox="0 0 220 72" aria-hidden>
                     <path d="M3 70 Q94 4 179 5 Q245 6 181 58" fill="none" stroke="currentColor" />

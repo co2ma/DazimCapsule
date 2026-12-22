@@ -41,6 +41,9 @@ export default function InfoPage() {
                 uniqueLink: seed,
                 expirationDate: format(selected, "yyyy-MM-dd"),
             });
+            try {
+                sessionStorage.setItem(`dazim.created.${seed}`, "1");
+            } catch { /* 저장소가 차단돼도 편지 작성 화면으로 이동한다. */ }
             setIsVisible(false);
             setTimeout(() => router.push(`/form/${seed}`), 500);
         } catch {
