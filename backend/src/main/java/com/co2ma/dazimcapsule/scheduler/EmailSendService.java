@@ -7,6 +7,8 @@ import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.web.util.HtmlUtils;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -48,60 +50,86 @@ public class EmailSendService {
         helper.setTo(to);
         helper.setSubject("[다짐 캡슐] 미래의 당신에게 편지가 도착했습니다");
         helper.setText(buildHtml(name, body), true);
+        helper.addInline("night-letter", new ClassPathResource("mail/night-letter.jpg"), "image/jpeg");
 
         mailSender.send(message);
     }
 
-    // 1. 본문 미리 만들기 (리스트 처리, 한 번만 호출)
     private String buildBody(List<CapsuleEntry> entries) {
-        StringBuilder entriesHtml = new StringBuilder();
+        StringBuilder letters = new StringBuilder();
         for (CapsuleEntry entry : entries) {
-            entriesHtml.append("""
-            <div style="margin-bottom: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px 18px;">
-              <p style="font-size: 12px; color: rgba(200,180,255,0.7); margin: 0 0 8px; font-weight: 500;">%s 님</p>
-              <p style="font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.8; margin: 0;">%s</p>
-            </div>
-        """.formatted(entry.getName(), entry.getBody()));
+            if (!letters.isEmpty()) {
+                letters.append("<div style=\"border-top:1px dashed #d8ad76;margin:24px 0\"></div>");
+            }
+            String body = HtmlUtils.htmlEscape(entry.getBody(), "UTF-8")
+                    .replace("\r\n", "\n").replace('\r', '\n').replace("\n", "<br>");
+            letters.append("""
+                    <h2 style="margin:0 0 10px;color:#1b1b38;font-size:19px;line-height:1.5;font-weight:700">
+                      <span style="color:#b97728">✦</span>&nbsp; %s님의 편지
+                    </h2>
+                    <p style="margin:0;color:#313047;font-size:16px;line-height:1.8">%s</p>
+                    """.formatted(HtmlUtils.htmlEscape(entry.getName(), "UTF-8"), body));
         }
-        return entriesHtml.toString();
+        return letters.toString();
     }
 
-    // 2. 개별 유저에게 보낼 최종 HTML (유저마다 호출)
     private String buildHtml(String userName, String body) {
         return """
-    <div style="background: linear-gradient(160deg, #1a1535, #2d1f4e, #4a2060, #7a3070); padding: 40px 20px; font-family: Arial, sans-serif;">
-      <div style="max-width: 560px; margin: auto;">
-        <h1 style="color: white; font-weight: 300; text-align: center; margin-bottom: 4px;">다짐 캡슐이 열렸어요</h1>
-        <p style="color: rgba(255,255,255,0.4); text-align: center; font-size: 13px;">%s 님께 전하는 이야기</p>
-
-        <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 24px 28px; margin-top: 24px;">
-          <p style="font-size: 15px; color: rgba(255,255,255,0.9); line-height: 2; margin: 0 0 12px; font-weight: 300;">
-            긴 시간을 건너, 드디어 당신에게 캡슐이 도착했습니다. 🌙
-          </p>
-          <p style="font-size: 13px; color: rgba(255,255,255,0.55); line-height: 2; margin: 0 0 12px;">
-            그 시절의 추억, 간절했던 소망, 두근거리던 설렘, 그리고 다짐들이 오랜 잠에서 깨어났어요.
-            캡슐을 닫던 그 순간, 당신은 어떤 마음이었을까요?
-          </p>
-          <p style="font-size: 13px; color: rgba(255,255,255,0.55); line-height: 2; margin: 0;">
-            당신의 소중한 친구, 사랑하는 사람, 함께했던 이들이 그날 어떤 이야기를 남겼는지,
-            지금부터 함께 열어볼까요 ✉️
-          </p>
-        </div>
-
-        <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px; margin-top: 16px;">
-          <p style="font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; margin: 0 0 14px;">모두의 다짐</p>
-          %s
-          <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08);">
-            <p style="font-size: 11px; color: rgba(255,255,255,0.35); margin: 0 0 10px;">소제목 (추후 추가)</p>
-            <div style="background: rgba(140,100,200,0.15); border: 1px solid rgba(140,100,200,0.25); border-radius: 12px; padding: 16px 18px;">
-              <p style="font-size: 13px; color: rgba(200,180,255,0.8); line-height: 1.8; margin: 0;">요약 본문 자리</p>
-            </div>
-          </div>
-        </div>
-
-        <p style="color: rgba(255,255,255,0.2); text-align: center; font-size: 11px; margin-top: 20px;">다짐캡슐 · 미래의 나에게 보내는 편지</p>
-      </div>
-    </div>
-""".formatted(userName, body);
+                <!doctype html>
+                <html lang="ko">
+                <head>
+                  <meta charset="utf-8">
+                  <meta name="viewport" content="width=device-width,initial-scale=1">
+                  <title>다짐 캡슐이 열렸어요</title>
+                  <style>
+                    @font-face {
+                      font-family:Pretendard;
+                      src:local('Pretendard Variable'),url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2');
+                      font-weight:100 900;
+                      font-display:swap;
+                    }
+                  </style>
+                </head>
+                <body style="margin:0;padding:0">
+                  <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0">
+                    <tr><td align="left">
+                      <table role="presentation" width="600" align="left" cellpadding="0" cellspacing="0" border="0" bgcolor="#131535"
+                        style="margin:0;width:600px;table-layout:fixed;background-color:#131535">
+                        <tr><td><img src="cid:night-letter" width="600" alt="열린 다짐 캡슐 속 편지"
+                          style="display:block;width:600px;height:auto;border:0"></td></tr>
+                        <tr><td align="center" style="padding:32px 24px 0;color:#fff0d8;
+                          font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-wrap:anywhere;word-break:break-word">
+                          <h1 style="font-size:34px;letter-spacing:-1px;line-height:1.4;margin:0 0 8px;font-weight:700">다짐 캡슐이 열렸어요</h1>
+                          <p style="margin:0;font-size:16px;line-height:1.6;color:#ffdaa0">%s님께 전하는 이야기</p>
+                          <div style="max-width:560px;margin:22px auto 0;font-size:15px;line-height:1.8;color:#e6e4f4;word-break:keep-all">
+                            <p style="margin:0 0 12px;color:#fff0d8">긴 시간을 건너, 드디어 당신에게 캡슐이 도착했습니다. 🌙</p>
+                            <p style="margin:0 0 12px">그 시절의 추억, 간절했던 소망, 두근거리던 설렘, 그리고 다짐들이 오랜 잠에서 깨어났어요.<br>
+                              캡슐을 닫던 그 순간, 당신은 어떤 마음이었을까요?</p>
+                            <p style="margin:0">당신의 소중한 친구, 사랑하는 사람, 함께했던 이들이 그날 어떤 이야기를 남겼는지, 지금부터 함께 열어볼까요?</p>
+                          </div>
+                          <table role="presentation" width="80%%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:16px auto 18px">
+                            <tr>
+                              <td><div style="border-top:1px solid #c49c68"></div></td>
+                              <td align="center" width="44" style="color:#ffd998;font-size:22px;line-height:26px">✦</td>
+                              <td><div style="border-top:1px solid #c49c68"></div></td>
+                            </tr>
+                          </table>
+                          <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed">
+                            <tr><td align="left" bgcolor="#fff6e7" style="border-radius:18px;padding:30px 32px;
+                              font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-wrap:anywhere;word-break:break-word">
+                              <p style="margin:0 0 18px;text-align:center;font-size:14px;font-weight:700;letter-spacing:2px;color:#8d581f">모두의 다짐</p>
+                              %s
+                            </td></tr>
+                          </table>
+                          <p style="color:#efdfcd;font-size:14px;letter-spacing:1px;margin:0;padding:24px 0 28px">
+                            다짐 캡슐 <span style="color:#ffd998">✦</span> 미래의 나에게 보내는 편지
+                          </p>
+                        </td></tr>
+                      </table>
+                    </td></tr>
+                  </table>
+                </body>
+                </html>
+                """.formatted(HtmlUtils.htmlEscape(userName, "UTF-8"), body);
     }
 }
