@@ -276,3 +276,43 @@ body {
     .stationery textarea { height: 160px; }
     .dates h1 { font-size: 27px; }
 }
+
+.capsule-dates {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2vw, 20px);
+    margin: 18px auto 0;
+    text-align: center;
+    color: var(--cream);
+}
+.capsule-dates span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 14px;
+    color: #e0dced;
+}
+.capsule-dates svg { width: 16px; height: 16px; }
+.capsule-dates time {
+    display: block;
+    font-size: clamp(15px, 4vw, 19px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    margin-top: 3px;
+}
+.capsule-dates div:last-child :is(span, time), .capsule-dates i { color: var(--gold); }
+.capsule-dates i {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: min(18%, 90px);
+    font-style: normal;
+}
+.capsule-dates i::before, .capsule-dates i::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed #ffda9b80;
+}
+.letter .capsule-dates + form { margin-top: 14px; }
