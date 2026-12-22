@@ -1,0 +1,80 @@
+.help, .close {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cream);
+    min-height: 44px;
+}
+.help {
+    top: max(20px, 4vh);
+    right: 4vw;
+    gap: 7px;
+    font-size: 15px;
+    padding: 0 16px;
+    border-radius: 32px;
+    border: 1px solid #fff0d645;
+    background: #211e4233;
+}
+.close { right: 12px; top: 12px; width: 44px; border-radius: 50%; }
+.help:hover, .close:hover { background: #ffffff18; }
+
+.guide {
+    margin: auto;
+    width: min(538px, 92vw);
+    max-height: 92dvh;
+    padding: 24px 40px 34px;
+    border-radius: 32px;
+    border: 1px solid #ffeacf57;
+    color: var(--cream);
+    background: radial-gradient(ellipse at 50% 0%, #76649880, transparent 49%),
+        linear-gradient(158deg, #35335bf7, #211f43fa 64%, #49365bf5);
+    box-shadow: 0 24px 90px #09062466, inset 0 1px 12px #fff9ec09;
+    text-align: center;
+    letter-spacing: -.025em;
+    word-break: keep-all;
+    overscroll-behavior: contain;
+}
+.guide::backdrop { background: #0e0c2d73; backdrop-filter: blur(5px); }
+.sky { width: 55%; margin: auto; filter: drop-shadow(0 2px 12px #ffc47842); }
+.guide h2 { outline: none; font-size: clamp(23px, 6vw, 29px); font-weight: 700; letter-spacing: -.045em; margin: 6px auto 8px; }
+.guide p { color: #e0deee; font-size: 16px; line-height: 1.55; }
+.guide ol { margin: 22px 0 24px; text-align: left; }
+.guide li { display: flex; align-items: flex-start; position: relative; gap: 16px; }
+.guide li + li { margin-top: 16px; }
+.guide li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 22px;
+    top: 46px;
+    height: calc(100% - 30px);
+    border-left: 1px dashed #ffdb9e69;
+}
+.guide li span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: #ffdeb110;
+    border: 1px solid #ffdeb13b;
+    color: var(--gold);
+}
+.guide strong { font-size: 18px; }
+.guide li p { font-size: 15px; margin-top: 2px; }
+.guide :global(.action) { width: 100%; font-size: 18px; }
+@media (max-width: 500px), (max-height: 680px) {
+    .guide { padding: 18px clamp(16px, 5vw, 26px) 24px; border-radius: 24px; }
+    .sky { width: 55%; max-width: 180px; }
+    .guide ol { margin: 22px 0 24px; }
+    .guide li { gap: 12px; }
+    .guide li + li { margin-top: 16px; }
+    .guide strong { font-size: 16px; }
+    .guide p { font-size: 15px; }
+    .guide li p { font-size: 14px; }
+    .help { top: max(14px, env(safe-area-inset-top)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .guide[open] { animation: arrive .4s ease-out; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+}
