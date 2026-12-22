@@ -63,8 +63,9 @@ export default function WelcomeGuide({ capsuleId }: { capsuleId?: string }) {
 
     return (
         <>
-            <button className={styles.help} onClick={openGuide} aria-haspopup="dialog">
-                <CircleHelp size={17} aria-hidden /> {capsuleId ? "참여 방법" : "이용 방법"}
+            <button className={capsuleId ? `${styles.help} ${styles.participation}` : styles.help}
+                onClick={openGuide} aria-haspopup="dialog">
+                <CircleHelp size={17} aria-hidden /> 이용 방법
             </button>
             <dialog ref={dialog} className={styles.guide} aria-labelledby="guide-title"
                 aria-describedby="guide-summary" onClose={remember} >

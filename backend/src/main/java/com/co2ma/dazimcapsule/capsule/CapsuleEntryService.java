@@ -30,8 +30,9 @@ public class CapsuleEntryService {
         capsuleEntryRepository.save(capsuleEntry);
     }
 
-    public boolean verifyCapsuleLink(String link) {
-        return capsuleLinkService.findByUniqueLink(link).isPresent()?true:false;
+    public Optional<CapsuleDates> findDates(String link) {
+        return capsuleLinkService.findByUniqueLink(link)
+                .map(capsule -> new CapsuleDates(capsule.getCreatedDate(), capsule.getExpirationDate()));
     }
 
     public List<CapsuleEntry> findByCapsuleLinkAndIsProcessed(CapsuleLink capsuleLink) {

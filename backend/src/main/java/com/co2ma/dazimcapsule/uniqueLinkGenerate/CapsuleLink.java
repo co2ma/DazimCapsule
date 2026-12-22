@@ -22,6 +22,9 @@ public class CapsuleLink {
 
     private LocalDate expirationDate;
 
+    @Column(insertable = false, updatable = false)
+    private LocalDate createdDate;
+
     @OneToMany(mappedBy = "capsuleLink", cascade = CascadeType.ALL)
     private List<CapsuleEntry> capsuleEntries = new ArrayList<>();
 

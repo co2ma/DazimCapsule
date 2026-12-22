@@ -15,13 +15,10 @@ public class CapsuleEntryController {
 
     private final CapsuleEntryService capsuleEntryService;
 
-    @Operation(summary = "링크 valid 검사", description = "링크가 유효한지 아닌지 반환 해줍니다.")
+    @Operation(summary = "캡슐 생성일과 개봉일 조회")
     @GetMapping("/{link}")
-    public ResponseEntity<CapsuleEntry> getCapsule(@PathVariable("link") String link) {
-        if(capsuleEntryService.verifyCapsuleLink(link)){
-            return ResponseEntity.ok().build();
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<CapsuleDates> getCapsule(@PathVariable("link") String link) {
+        return ResponseEntity.of(capsuleEntryService.findDates(link));
     }
 
     @Operation(summary = "캡슐 전송하기", description = "캡슐을 DB로 전송 합니다.")

@@ -2,25 +2,50 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PenTool, Send } from "lucide-react";
+import { CalendarDays, MailOpen, PenTool, Send } from "lucide-react";
 import { isAxiosError } from "axios";
 import ShareLinkButton from "@/components/ui/share-link-button";
 import WelcomeGuide from "@/components/welcome-guide";
 import FadeScaleTransition from "@/components/ui/fade-scale-transition";
 import api from "@/src/api/axios";
 
+type CapsuleDates = { createdDate: string | null; expirationDate: string };
+
+function DateLine({ createdDate, expirationDate }: CapsuleDates) {
+    return (
+        <div className="capsule-dates">
+            {createdDate && <>
+                <div>
+                    <span><CalendarDays aria-hidden /> 캡슐 생성일</span>
+                    <time dateTime={createdDate}>{createdDate.replaceAll("-", ". ")}</time>
+                </div>
+                <i aria-hidden>✦</i>
+            </>}
+            <div>
+                <span><MailOpen aria-hidden /> 개봉일</span>
+                <time dateTime={expirationDate}>{expirationDate.replaceAll("-", ". ")}</time>
+            </div>
+        </div>
+    );
+}
+
 export default function FormPage() {
     const { id: link } = useParams<{ id: string }>();
     const router = useRouter();
     const [currUrl, setCurrUrl] = useState("");
+    const [dates, setDates] = useState<CapsuleDates | null>(null);
     const [isVisible, setIsVisible] = useState(true);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
 
     useEffect(() => {
         const controller = new AbortController();
-        api.get(`form/${link}`, { signal: controller.signal })
-            .then(() => setCurrUrl(window.location.href))
+        api.get<CapsuleDates>(`form/${link}`, { signal: controller.signal })
+            .then(({ data }) => {
+                if (controller.signal.aborted) return;
+                setDates(data?.expirationDate ? data : null);
+                setCurrUrl(window.location.href);
+            })
             .catch((err) => {
                 if (controller.signal.aborted) return;
                 if (isAxiosError(err) && err.response?.status === 404) router.replace("/");
@@ -62,6 +87,7 @@ export default function FormPage() {
             ) : (
                 <FadeScaleTransition show={isVisible} className="glass letter">
                     <h1>미래에 보내는 편지 <span aria-hidden>✦</span></h1>
+                    {dates && <DateLine {...dates} />}
                     <form onSubmit={handleSubmit}>
                         <ShareLinkButton url={currUrl} />
                         <div className="sender">
