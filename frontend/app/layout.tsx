@@ -6,11 +6,28 @@ import "./globals.css";
 import "./capsule.css";
 import { DefaultBackground } from "@/components/ui/default-background";
 
+const title = "다짐 캡슐";
+const description =
+    "오늘의 다짐과 친구들의 편지를 캡슐에 담아 보세요. 정해 둔 날, 함께 모은 편지가 이메일로 도착해요.";
+
 export const metadata: Metadata = {
-    title: "다짐 캡슐",
-    description:
-        "마음속으로만 했던 다짐, 전하지 못했던 진심, 이루고자 하는 목표. 이곳 다짐 캡슐에서 편하게 이야기 해보아요.",
-    generator: "v0.app",
+    metadataBase: new URL("https://www.dazim-capsule.site"),
+    title,
+    description,
+    openGraph: {
+        type: "website",
+        locale: "ko_KR",
+        siteName: title,
+        title,
+        description,
+        images: [{
+            url: "/images/evening-scene.jpg",
+            width: 1024,
+            height: 1024,
+            type: "image/jpeg",
+            alt: "다짐 캡슐의 저녁 풍경",
+        }],
+    },
     icons: { apple: "/apple-icon.png" },
 };
 
