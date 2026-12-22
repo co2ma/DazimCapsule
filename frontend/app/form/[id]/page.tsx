@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { PenTool, Send } from "lucide-react";
 import { isAxiosError } from "axios";
 import ShareLinkButton from "@/components/ui/share-link-button";
+import WelcomeGuide from "@/components/welcome-guide";
 import FadeScaleTransition from "@/components/ui/fade-scale-transition";
 import api from "@/src/api/axios";
 
@@ -52,6 +53,7 @@ export default function FormPage() {
 
     return (
         <main className="stage">
+            {currUrl && <WelcomeGuide capsuleId={link} />}
             {!currUrl ? (
                 <div role="status">
                     {error || "캡슐을 열고 있어요…"}

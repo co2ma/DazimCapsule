@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
-import { ArrowRight, CalendarDays, CircleHelp, Link2, MailOpen, PenLine, X } from "lucide-react";
+import { CalendarDays, CircleHelp, Link2, MailOpen, PenLine, X } from "lucide-react";
 import styles from "./welcome-guide.module.css";
 
-const seenKey = "dazim.welcome.seen";
 const steps = [
     {
         icon: CalendarDays,
@@ -26,7 +25,21 @@ const steps = [
     },
 ];
 
-export default function WelcomeGuide({ onStart }: { onStart: () => void }) {
+const invitationSteps = [
+    {
+        icon: PenLine,
+        title: "미래의 우리에게 편지를 써요",
+        detail: "이름이나 닉네임과 편지를 받을 이메일 주소를 적고, 오늘의 다짐이나 친구에게 전할 말을 남겨 보세요.",
+    },
+    {
+        icon: MailOpen,
+        title: "‘캡슐에 편지 담기’를 누르면 참여 완료!",
+        detail: "개봉일이 되면 편지를 쓴 사람 모두가 서로의 편지를 이메일로 받아요.",
+    },
+];
+
+export default function WelcomeGuide({ capsuleId }: { capsuleId?: string }) {
+    const seenKey = capsuleId ? "dazim.invitation.seen" : "dazim.welcome.seen";
     const dialog = useRef<HTMLDialogElement>(null);
 
     function openGuide() {
@@ -36,21 +49,22 @@ export default function WelcomeGuide({ onStart }: { onStart: () => void }) {
 
     useEffect(() => {
         try {
+            if (capsuleId && sessionStorage.getItem(`dazim.created.${capsuleId}`)) return;
             if (localStorage.getItem(seenKey)) return;
         } catch { /* 저장소가 차단된 경우에도 안내를 제공한다. */ }
         openGuide();
-    }, []);
+    }, [capsuleId, seenKey]);
 
     function remember() {
         try {
             localStorage.setItem(seenKey, "1");
-        } catch { /* 저장할 수 없어도 닫기와 시작은 가능하다. */ }
+        } catch { /* 저장할 수 없어도 닫기는 가능하다. */ }
     }
 
     return (
         <>
             <button className={styles.help} onClick={openGuide} aria-haspopup="dialog">
-                <CircleHelp size={17} aria-hidden /> 이용 방법
+                <CircleHelp size={17} aria-hidden /> {capsuleId ? "참여 방법" : "이용 방법"}
             </button>
             <dialog ref={dialog} className={styles.guide} aria-labelledby="guide-title"
                 aria-describedby="guide-summary" onClose={remember} >
@@ -74,22 +88,28 @@ export default function WelcomeGuide({ onStart }: { onStart: () => void }) {
                         <use href="#glint" transform="translate(117 44) scale(.5)" fill="#fff9dd"/>
                     </g>
                 </svg>
-                <h2 tabIndex={-1} id="guide-title">오늘의 마음을 미래로</h2>
+                <h2 tabIndex={-1} id="guide-title">
+                    {capsuleId ? "다짐 캡슐에 초대됐어요" : "오늘의 마음을 미래로"}
+                </h2>
                 <p id="guide-summary">
-                    다짐 캡슐은 오늘 쓴 편지를 원하는 날에 이메일로 받아 보는 온라인 타임캡슐이에요.
-                    {" "}미래의 나에게 다짐을 남기거나 친구들과 서로에게 응원을 보내 보세요.
+                    {capsuleId
+                        ? "함께 쓴 편지를 정해진 날에 열어 보는 타임캡슐이에요. 개봉일은 이미 정해져 있으니 편지만 담으면 돼요."
+                        : "다짐 캡슐은 오늘 쓴 편지를 원하는 날에 이메일로 받아 보는 온라인 타임캡슐이에요. 미래의 나에게 다짐을 남기거나 친구들과 서로에게 응원을 보내 보세요."}
                 </p>
                 <ol>
-                    {steps.map(({ icon: Icon, title, detail }) => (
+                    {(capsuleId ? invitationSteps : steps).map(({ icon: Icon, title, detail }) => (
                         <li key={title}>
                             <span><Icon size={21} strokeWidth={1.6} aria-hidden /></span>
                             <div><strong>{title}</strong><p>{detail}</p></div>
                         </li>
                     ))}
                 </ol>
-                <button className="action" onClick={() => { dialog.current?.close(); onStart(); }}>
-                    캡슐 만들기 <ArrowRight aria-hidden />
-                </button>
+                {capsuleId && (
+                    <aside className={styles.note}>
+                        <strong>함께 읽는 편지예요</strong>
+                        <p>적어 둔 이름과 편지 내용은 참여자 모두에게 공개돼요. 나만 간직할 이야기는 빼고 써 주세요.</p>
+                    </aside>
+                )}
             </dialog>
         </>
     );
